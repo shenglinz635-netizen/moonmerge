@@ -1,0 +1,102 @@
+// Generated file, DON'T EDIT IT
+package "shenglinz635-netizen/moonmerge/patch"
+
+import {
+  "moonbitlang/core/debug",
+  "shenglinz635-netizen/moonmerge/diff",
+}
+
+// Values
+pub fn apply_patch(String, UnifiedPatch, options? : ApplyOptions) -> Result[ApplyReport, PatchError]
+
+pub fn apply_unified_diff(String, String, options? : ApplyOptions) -> Result[ApplyReport, PatchError]
+
+pub fn can_apply(String, UnifiedPatch, options? : ApplyOptions) -> Bool
+
+pub fn create_patch(String, String, options? : FormatOptions) -> UnifiedPatch
+
+pub fn format_multi_patch(Array[UnifiedPatch]) -> String
+
+pub fn format_patch(UnifiedPatch) -> String
+
+pub fn parse_multi_patch(String) -> Result[Array[UnifiedPatch], PatchError]
+
+pub fn parse_patch(String) -> Result[UnifiedPatch, PatchError]
+
+pub fn summarize_patch(UnifiedPatch) -> PatchSummary
+
+pub fn unified_diff(String, String, options? : FormatOptions) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ApplyOptions {
+  max_offset : Int32
+  reverse : Bool
+}
+pub fn ApplyOptions::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ApplyReport {
+  content : String
+  hunks_applied : Int32
+  hunk_offsets : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FormatOptions {
+  old_path : String
+  new_path : String
+  context_lines : Int32
+  algorithm : @diff.DiffAlgorithm
+}
+pub fn FormatOptions::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hunk {
+  old_start : Int32
+  old_count : Int32
+  new_start : Int32
+  new_count : Int32
+  section_header : String
+  lines : Array[PatchLine]
+  old_no_newline : Bool
+  new_no_newline : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PatchError {
+  InvalidHeader(line~ : Int32, message~ : String)
+  InvalidHunkHeader(line~ : Int32, raw~ : String)
+  InvalidHunkLine(line~ : Int32, raw~ : String)
+  HunkLengthMismatch(hunk_index~ : Int32, expected_old~ : Int32, actual_old~ : Int32, expected_new~ : Int32, actual_new~ : Int32)
+  HunkApplyFailed(hunk_index~ : Int32, expected_line~ : Int32, message~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PatchLine {
+  Context(String)
+  Remove(String)
+  Add(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PatchSummary {
+  old_path : String
+  new_path : String
+  hunks : Int32
+  insertions : Int32
+  deletions : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UnifiedPatch {
+  old_path : String
+  new_path : String
+  hunks : Array[Hunk]
+}
+
+// Type aliases
+
+// Traits
