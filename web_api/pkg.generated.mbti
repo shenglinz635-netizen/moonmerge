@@ -1,0 +1,21 @@
+// Generated file, DON'T EDIT IT
+package "shenglinz635-netizen/moonmerge/web_api"
+
+// Values
+pub fn api_diff(String, String, String, Int32) -> String
+
+pub fn api_json_merge3(String, String, String, String) -> String
+
+pub fn api_merge3(String, String, String, String, String, String, String, String, String) -> String
+
+pub fn api_patch_apply(String, String, Int32, Bool) -> String
+
+pub fn api_resolve_conflict(String, Int32, String, String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

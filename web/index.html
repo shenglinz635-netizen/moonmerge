@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>moonmerge Studio — Pure MoonBit Diff, Patch &amp; diff3/zdiff3 Engine</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182032;
+      --border: #27324a;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #a78bfa;
+      --accent-strong: #7c3aed;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.13);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --blue: #60a5fa;
+      --blue-bg: rgba(96, 165, 250, 0.13);
+      --mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(124, 58, 237, 0.14), transparent 40%), var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 24, 38, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.35);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-family: var(--mono);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(59, 130, 246, 0.2));
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .toolbar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    select, input[type="number"], input[type="text"] {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    .btn {
+      background: var(--accent-strong);
+      border: 1px solid transparent;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+    }
+    .card-head strong { color: var(--text); }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+    pre.code-out {
+      margin: 0;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .diff-view {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      max-height: 360px;
+      overflow: auto;
+    }
+    .diff-line {
+      padding: 1px 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: flex;
+      gap: 10px;
+    }
+    .diff-line.equal { color: var(--muted); }
+    .diff-line.delete { background: var(--red-bg); color: #fecaca; }
+    .diff-line.insert { background: var(--green-bg); color: #bbf7d0; }
+    .diff-sign { width: 14px; flex-shrink: 0; user-select: none; opacity: 0.85; }
+    .stat-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .stat-pill.ok { color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+    .stat-pill.warn { color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+    .stat-pill.err { color: var(--red); border-color: rgba(248, 113, 113, 0.4); }
+    .conflict-box {
+      margin: 8px 12px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0f1523;
+    }
+    .conflict-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--amber-bg);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+      font-size: 12px;
+    }
+    .conflict-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cbtn {
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .cbtn:hover { border-color: var(--accent); color: var(--accent); }
+    .csec { padding: 6px 12px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; }
+    .csec.ours { background: var(--blue-bg); border-left: 3px solid var(--blue); }
+    .csec.base { background: rgba(139, 155, 180, 0.08); border-left: 3px solid var(--muted); color: var(--muted); }
+    .csec.theirs { background: var(--green-bg); border-left: 3px solid var(--green); }
+    .csec-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; margin-bottom: 2px; }
+    .mt { margin-top: 14px; }
+    .banner-err {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--red-bg);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      display: none;
+      margin-bottom: 14px;
+    }
+    .conflict-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .conflict-table th, .conflict-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .conflict-table th { color: var(--muted); background: var(--surface-2); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">MM</div>
+      <div>
+        <h1>moonmerge Studio</h1>
+        <p>纯 MoonBit 编译驱动 · Myers / Patience / Histogram Diff · Unified Patch · diff3 / zdiff3 · RFC 6902 JSON Merge</p>
+      </div>
+    </div>
+    <div class="badge" id="engine-status">
+      <span class="badge-dot"></span>
+      <span>Powered by Compiled MoonBit (ESM)</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="load-error" class="banner-err"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="merge3">1. 三方合并 Studio (diff3 / zdiff3)</button>
+      <button class="tab-btn" data-tab="json">2. 结构化 JSON 三方合并 &amp; RFC 6902</button>
+      <button class="tab-btn" data-tab="diff">3. Diff 实验室 (Myers / Patience / Histogram)</button>
+      <button class="tab-btn" data-tab="patch">4. Unified Patch 模糊偏移 &amp; 反向应用</button>
+    </div>
+
+    <!-- TAB 1: THREE-WAY MERGE -->
+    <section id="tab-merge3" class="panel active">
+      <div class="toolbar">
+        <label>Diff 算法
+          <select id="m3-algo">
+            <option value="histogram" selected>Histogram (Git 默认)</option>
+            <option value="patience">Patience</option>
+            <option value="myers">Myers O(ND)</option>
+          </select>
+        </label>
+        <label>冲突样式
+          <select id="m3-style">
+            <option value="zdiff3" selected>zdiff3 (最小化)</option>
+            <option value="diff3">diff3 (含 Base)</option>
+            <option value="standard">Standard (Git 2-way)</option>
+          </select>
+        </label>
+        <label>冲突策略
+          <select id="m3-policy">
+            <option value="mark" selected>MarkConflict (标记)</option>
+            <option value="ours">FavorOurs</option>
+            <option value="theirs">FavorTheirs</option>
+            <option value="union">FavorUnion</option>
+          </select>
+        </label>
+        <button class="btn" id="m3-run">执行三方合并</button>
+        <button class="btn btn-ghost" id="m3-preset-zdiff3">示例: zdiff3 冲突最小化</button>
+        <button class="btn btn-ghost" id="m3-preset-clean">示例: 无冲突 + 假冲突收敛</button>
+        <span id="m3-badge" class="stat-pill">Ready</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head"><strong>Base (共同祖先)</strong><span>main</span></div>
+          <textarea id="m3-base"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>Ours (我方分支)</strong><span>feat/fast-path</span></div>
+          <textarea id="m3-ours"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>Theirs (对方分支)</strong><span>feat/safe-path</span></div>
+          <textarea id="m3-theirs"></textarea>
+        </div>
+      </div>
+
+      <div class="grid-2 mt">
+        <div class="card">
+          <div class="card-head"><strong>交互式冲突消解视图</strong><span>点击按钮调用 MoonBit 引擎消解</span></div>
+          <div id="m3-visual" class="diff-view" style="max-height: 420px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>合并文本输出</strong><button class="cbtn" id="m3-copy">复制结果</button></div>
+          <pre id="m3-raw" class="code-out"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STRUCTURAL JSON MERGE3 -->
+    <section id="tab-json" class="panel">
+      <div class="toolbar">
+        <label>冲突回退策略
+          <select id="jm-policy">
+            <option value="ours" selected>PreferOurs</option>
+            <option value="theirs">PreferTheirs</option>
+            <option value="base">PreferBase</option>
+          </select>
+        </label>
+        <button class="btn" id="jm-run">执行 JSON 三方合并</button>
+        <button class="btn btn-ghost" id="jm-preset-clean">示例: 相邻键无冲突合并</button>
+        <button class="btn btn-ghost" id="jm-preset-conflict">示例: 嵌套路径精确冲突定位</button>
+        <span id="jm-badge" class="stat-pill">Ready</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head"><strong>Base JSON</strong></div>
+          <textarea id="jm-base"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>Ours JSON</strong></div>
+          <textarea id="jm-ours"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>Theirs JSON</strong></div>
+          <textarea id="jm-theirs"></textarea>
+        </div>
+      </div>
+
+      <div class="grid-2 mt">
+        <div class="card">
+          <div class="card-head"><strong>语义合并结果 (Merged JSON)</strong></div>
+          <pre id="jm-merged" class="code-out"></pre>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>RFC 6901 冲突定位 &amp; RFC 6902 Patch</strong></div>
+          <div id="jm-conflicts"></div>
+          <div class="card-head" style="border-top: 1px solid var(--border);"><strong>Base → Merged (RFC 6902 JSON Patch)</strong></div>
+          <pre id="jm-patch" class="code-out"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DIFF LAB -->
+    <section id="tab-diff" class="panel">
+      <div class="toolbar">
+        <label>算法
+          <select id="d-algo">
+            <option value="histogram" selected>Histogram</option>
+            <option value="patience">Patience</option>
+            <option value="myers">Myers O(ND)</option>
+          </select>
+        </label>
+        <label>上下文 (-U)
+          <input type="number" id="d-ctx" value="3" min="0" max="10" style="width: 64px;" />
+        </label>
+        <button class="btn" id="d-run">对比差异</button>
+        <button class="btn btn-ghost" id="d-to-patch">发送到 Patch 实验室 →</button>
+        <span id="d-stats" class="stat-pill">Ready</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><strong>Old Text</strong><span>a/source.mbt</span></div>
+          <textarea id="d-old"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>New Text</strong><span>b/source.mbt</span></div>
+          <textarea id="d-new"></textarea>
+        </div>
+      </div>
+
+      <div class="grid-2 mt">
+        <div class="card">
+          <div class="card-head"><strong>彩色差异 + 词级行内高亮</strong></div>
+          <div id="d-visual" class="diff-view"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>GNU/Git Unified Diff 输出</strong></div>
+          <pre id="d-unified" class="code-out"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PATCH & FUZZY APPLY -->
+    <section id="tab-patch" class="panel">
+      <div class="toolbar">
+        <label>模糊偏移上限 (max_offset)
+          <input type="number" id="p-offset" value="50" min="0" max="500" style="width: 72px;" />
+        </label>
+        <label><input type="checkbox" id="p-reverse" /> 反向补丁 (patch -R)</label>
+        <button class="btn" id="p-run">应用补丁</button>
+        <button class="btn btn-ghost" id="p-shift">在目标顶部插入 3 行测试模糊偏移</button>
+        <span id="p-badge" class="stat-pill">Ready</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><strong>目标源文件 (Source)</strong></div>
+          <textarea id="p-src"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><strong>Unified Patch</strong></div>
+          <textarea id="p-patch"></textarea>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-head"><strong>补丁应用结果</strong><span id="p-offsets"></span></div>
+        <pre id="p-out" class="code-out"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const errBanner = document.getElementById('load-error');
+    let mm;
+    try {
+      mm = await import('./moonmerge.mjs');
+    } catch (err) {
+      errBanner.style.display = 'block';
+      errBanner.textContent =
+        '无法加载 ES 模块 ./moonmerge.mjs（浏览器的 file:// 协议会拦截 ES Module）。请在项目根目录运行 `python -m http.server -d web 8080` 或 `npx serve web` 后访问 http://localhost:8080 ：' +
+        err.message;
+      throw err;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    const esc = (s) =>
+      String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // ---------------- TAB 1: MERGE3 ----------------
+    let currentMergedText = '';
+    function renderMergeVisual(regions, rawText) {
+      currentMergedText = rawText;
+      document.getElementById('m3-raw').textContent = rawText;
+      const box = document.getElementById('m3-visual');
+      box.innerHTML = '';
+      let conflictIdx = 0;
+      for (const r of regions) {
+        if (r.kind === 'clean') {
+          for (const line of r.lines) {
+            const el = document.createElement('div');
+            el.className = 'diff-line equal';
+            el.innerHTML = `<span class="diff-sign"> </span><span>${esc(line)}</span>`;
+            box.appendChild(el);
+          }
+        } else {
+          const idx = conflictIdx++;
+          const wrap = document.createElement('div');
+          wrap.className = 'conflict-box';
+          wrap.innerHTML = `
+            <div class="conflict-bar">
+              <span>⚡ Conflict #${idx + 1}</span>
+              <div class="conflict-actions">
+                <button class="cbtn" data-idx="${idx}" data-choice="ours">Accept Ours</button>
+                <button class="cbtn" data-idx="${idx}" data-choice="theirs">Accept Theirs</button>
+                <button class="cbtn" data-idx="${idx}" data-choice="base">Keep Base</button>
+                <button class="cbtn" data-idx="${idx}" data-choice="both">Keep Both</button>
+              </div>
+            </div>
+            <div class="csec ours"><div class="csec-label">Ours</div>${esc(r.ours.join('\n') || '(empty)')}</div>
+            <div class="csec base"><div class="csec-label">Base (Ancestor)</div>${esc(r.base.join('\n') || '(empty)')}</div>
+            <div class="csec theirs"><div class="csec-label">Theirs</div>${esc(r.theirs.join('\n') || '(empty)')}</div>
+          `;
+          box.appendChild(wrap);
+        }
+      }
+      box.querySelectorAll('.cbtn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          const choice = btn.dataset.choice;
+          const style = document.getElementById('m3-style').value;
+          const res = JSON.parse(mm.api_resolve_conflict(currentMergedText, idx, choice, style));
+          if (res.ok) {
+            const badge = document.getElementById('m3-badge');
+            badge.className = 'stat-pill ' + (res.remaining_conflicts === 0 ? 'ok' : 'warn');
+            badge.textContent =
+              res.remaining_conflicts === 0
+                ? '✓ All conflicts resolved'
+                : `${res.remaining_conflicts} conflict(s) remaining`;
+            renderMergeVisual(res.regions, res.content);
+          }
+        });
+      });
+    }
+
+    function runMerge3() {
+      const res = JSON.parse(
+        mm.api_merge3(
+          document.getElementById('m3-base').value,
+          document.getElementById('m3-ours').value,
+          document.getElementById('m3-theirs').value,
+          document.getElementById('m3-algo').value,
+          document.getElementById('m3-style').value,
+          document.getElementById('m3-policy').value,
+          'feat/fast-path',
+          'main',
+          'feat/safe-path',
+        ),
+      );
+      const badge = document.getElementById('m3-badge');
+      badge.className = 'stat-pill ' + (res.has_conflicts ? 'warn' : 'ok');
+      badge.textContent = res.has_conflicts
+        ? `⚡ ${res.conflict_count} conflict(s)`
+        : '✓ Clean merge (0 conflicts)';
+      renderMergeVisual(res.regions, res.content);
+    }
+
+    function setM3PresetZdiff3() {
+      document.getElementById('m3-base').value =
+        'fn execute(req : Request) -> Response {\n  handle_v1(req)\n}\n';
+      document.getElementById('m3-ours').value =
+        'fn execute(req : Request) -> Response {\n  trace_start(req)\n  handle_fast_path(req)\n  trace_end()\n}\n';
+      document.getElementById('m3-theirs').value =
+        'fn execute(req : Request) -> Response {\n  trace_start(req)\n  handle_safe_path(req)\n  trace_end()\n}\n';
+      runMerge3();
+    }
+
+    function setM3PresetClean() {
+      document.getElementById('m3-base').value =
+        'host = "127.0.0.1"\nport = 8080\nlog_level = "info"\nworkers = 4\ntimeout = 30\n';
+      document.getElementById('m3-ours').value =
+        'host = "0.0.0.0"\nport = 8080\nlog_level = "debug"\nworkers = 4\ntimeout = 30\n';
+      document.getElementById('m3-theirs').value =
+        'host = "127.0.0.1"\nport = 8080\nlog_level = "debug"\nworkers = 4\ntimeout = 60\n';
+      runMerge3();
+    }
+
+    document.getElementById('m3-run').addEventListener('click', runMerge3);
+    document.getElementById('m3-algo').addEventListener('change', runMerge3);
+    document.getElementById('m3-style').addEventListener('change', runMerge3);
+    document.getElementById('m3-policy').addEventListener('change', runMerge3);
+    document.getElementById('m3-preset-zdiff3').addEventListener('click', setM3PresetZdiff3);
+    document.getElementById('m3-preset-clean').addEventListener('click', setM3PresetClean);
+    document.getElementById('m3-copy').addEventListener('click', () => {
+      navigator.clipboard?.writeText(currentMergedText);
+    });
+
+    // ---------------- TAB 2: JSON MERGE3 ----------------
+    function runJsonMerge() {
+      const res = JSON.parse(
+        mm.api_json_merge3(
+          document.getElementById('jm-base').value,
+          document.getElementById('jm-ours').value,
+          document.getElementById('jm-theirs').value,
+          document.getElementById('jm-policy').value,
+        ),
+      );
+      const badge = document.getElementById('jm-badge');
+      const cBox = document.getElementById('jm-conflicts');
+      if (!res.ok) {
+        badge.className = 'stat-pill err';
+        badge.textContent = '✗ JSON Parse Error';
+        document.getElementById('jm-merged').textContent = res.error;
+        document.getElementById('jm-patch').textContent = '';
+        cBox.innerHTML = '';
+        return;
+      }
+      badge.className = 'stat-pill ' + (res.has_conflicts ? 'warn' : 'ok');
+      badge.textContent = res.has_conflicts
+        ? `⚡ ${res.conflicts.length} semantic conflict(s)`
+        : '✓ Clean JSON merge (0 conflicts)';
+      document.getElementById('jm-merged').textContent = res.merged;
+      document.getElementById('jm-patch').textContent = res.rfc6902_patch;
+      if (res.conflicts.length === 0) {
+        cBox.innerHTML = '<div style="padding:12px 14px;color:var(--green);font-size:12.5px;">✓ 全部对象键与数组变更均无冲突合并！</div>';
+      } else {
+        const rows = res.conflicts
+          .map(
+            (c) => `<tr>
+              <td style="color:var(--amber);">${esc(c.path)}</td>
+              <td>${esc(JSON.stringify(c.base))}</td>
+              <td style="color:var(--blue);">${esc(JSON.stringify(c.ours))}</td>
+              <td style="color:var(--green);">${esc(JSON.stringify(c.theirs))}</td>
+            </tr>`,
+          )
+          .join('');
+        cBox.innerHTML = `<table class="conflict-table">
+          <thead><tr><th>RFC 6901 Path</th><th>Base</th><th>Ours</th><th>Theirs</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+      }
+    }
+
+    function setJmClean() {
+      document.getElementById('jm-base').value = JSON.stringify(
+        { service: 'gateway', port: 8080, features: ['http2'] },
+        null,
+        2,
+      );
+      document.getElementById('jm-ours').value = JSON.stringify(
+        { service: 'gateway', port: 8080, tls: true, features: ['http2', 'grpc'] },
+        null,
+        2,
+      );
+      document.getElementById('jm-theirs').value = JSON.stringify(
+        { service: 'gateway', port: 8080, timeout: 30, features: ['http2'] },
+        null,
+        2,
+      );
+      runJsonMerge();
+    }
+
+    function setJmConflict() {
+      document.getElementById('jm-base').value = JSON.stringify(
+        { db: { host: '10.0.0.1', pool: 16 }, tags: ['core', 'v1'] },
+        null,
+        2,
+      );
+      document.getElementById('jm-ours').value = JSON.stringify(
+        { db: { host: '10.0.0.1', pool: 32, ssl: true }, tags: ['moonbit', 'core', 'v1'] },
+        null,
+        2,
+      );
+      document.getElementById('jm-theirs').value = JSON.stringify(
+        { db: { host: '10.0.0.2', pool: 64 }, tags: ['core', 'v1', 'wasm'] },
+        null,
+        2,
+      );
+      runJsonMerge();
+    }
+
+    document.getElementById('jm-run').addEventListener('click', runJsonMerge);
+    document.getElementById('jm-policy').addEventListener('change', runJsonMerge);
+    document.getElementById('jm-preset-clean').addEventListener('click', setJmClean);
+    document.getElementById('jm-preset-conflict').addEventListener('click', setJmConflict);
+
+    // ---------------- TAB 3: DIFF LAB ----------------
+    function runDiff() {
+      const res = JSON.parse(
+        mm.api_diff(
+          document.getElementById('d-old').value,
+          document.getElementById('d-new').value,
+          document.getElementById('d-algo').value,
+          Number(document.getElementById('d-ctx').value || 3),
+        ),
+      );
+      const st = res.stats;
+      document.getElementById('d-stats').textContent =
+        `${res.algorithm} | =${st.equal}  +${st.insertions}  -${st.deletions}`;
+      document.getElementById('d-unified').textContent = res.unified || '(no differences)';
+      const box = document.getElementById('d-visual');
+      box.innerHTML = res.ops
+        .map((op) => {
+          const sign = op.kind === 'insert' ? '+' : op.kind === 'delete' ? '-' : ' ';
+          const extra =
+            op.inline && op.kind === 'insert'
+              ? ` <span style="opacity:.65;font-size:11px;">[inline: ${esc(op.inline)}]</span>`
+              : '';
+          return `<div class="diff-line ${op.kind}"><span class="diff-sign">${sign}</span><span>${esc(op.text)}${extra}</span></div>`;
+        })
+        .join('');
+    }
+
+    document.getElementById('d-old').value =
+      'fn alpha() {\n  println("a")\n}\n\nfn beta(x : Int) -> Int {\n  x + 1\n}\n';
+    document.getElementById('d-new').value =
+      'fn alpha() {\n  println("a")\n}\n\nfn helper() {\n  println("new")\n}\n\nfn beta(x : Int) -> Int {\n  x * 2\n}\n';
+    document.getElementById('d-run').addEventListener('click', runDiff);
+    document.getElementById('d-algo').addEventListener('change', runDiff);
+    document.getElementById('d-ctx').addEventListener('change', runDiff);
+    document.getElementById('d-to-patch').addEventListener('click', () => {
+      document.getElementById('p-src').value = document.getElementById('d-old').value;
+      document.getElementById('p-patch').value = document.getElementById('d-unified').textContent;
+      document.querySelector('[data-tab="patch"]').click();
+      runPatch();
+    });
+
+    // ---------------- TAB 4: PATCH LAB ----------------
+    function runPatch() {
+      const res = JSON.parse(
+        mm.api_patch_apply(
+          document.getElementById('p-src').value,
+          document.getElementById('p-patch').value,
+          Number(document.getElementById('p-offset').value || 0),
+          document.getElementById('p-reverse').checked,
+        ),
+      );
+      const badge = document.getElementById('p-badge');
+      if (res.ok) {
+        badge.className = 'stat-pill ok';
+        badge.textContent = `✓ Applied ${res.hunks_applied} hunk(s)`;
+        document.getElementById('p-offsets').textContent =
+          'offsets: [' + res.hunk_offsets.map((n) => (n > 0 ? '+' + n : '' + n)).join(', ') + ']';
+        document.getElementById('p-out').textContent = res.content;
+      } else {
+        badge.className = 'stat-pill err';
+        badge.textContent = '✗ Patch Failed';
+        document.getElementById('p-offsets').textContent = '';
+        document.getElementById('p-out').textContent = res.error;
+      }
+    }
+
+    document.getElementById('p-run').addEventListener('click', runPatch);
+    document.getElementById('p-shift').addEventListener('click', () => {
+      const ta = document.getElementById('p-src');
+      ta.value = '// Shifted line 1\n// Shifted line 2\n// Shifted line 3\n' + ta.value;
+      runPatch();
+    });
+
+    // Initialize all labs
+    setM3PresetZdiff3();
+    setJmConflict();
+    runDiff();
+    document.getElementById('p-src').value =
+      '// Shifted header 1\n// Shifted header 2\n' + document.getElementById('d-old').value;
+    document.getElementById('p-patch').value = document.getElementById('d-unified').textContent;
+    runPatch();
+  </script>
+</body>
+</html>

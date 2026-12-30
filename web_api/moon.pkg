@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/core/json",
+  "shenglinz635-netizen/moonmerge/diff",
+  "shenglinz635-netizen/moonmerge/patch",
+  "shenglinz635-netizen/moonmerge/merge3",
+  "shenglinz635-netizen/moonmerge/jsonmerge",
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)
