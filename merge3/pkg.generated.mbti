@@ -1,0 +1,92 @@
+// Generated file, DON'T EDIT IT
+package "shenglinz635-netizen/moonmerge/merge3"
+
+import {
+  "moonbitlang/core/debug",
+  "shenglinz635-netizen/moonmerge/diff",
+}
+
+// Values
+pub fn diff3_regions(Array[String], Array[String], Array[String], algorithm? : @diff.DiffAlgorithm, minimize_zdiff3? : Bool) -> Array[MergeRegion]
+
+pub fn merge3(String, String, String, options? : MergeOptions) -> MergeResult
+
+pub fn parse_conflict_markers(String, marker_size? : Int32) -> Result[Array[MergeRegion], ConflictParseError]
+
+pub fn render_regions_to_lines(Array[MergeRegion], MergeOptions) -> Array[String]
+
+pub fn resolve_all(Array[MergeRegion], ResolutionChoice, has_trailing_newline? : Bool, line_ending? : @diff.LineEnding) -> String
+
+pub fn resolve_conflict(Array[MergeRegion], Int32, ResolutionChoice) -> Array[MergeRegion]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ConflictBlock {
+  base : Array[String]
+  ours : Array[String]
+  theirs : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ConflictParseError {
+  NestedConflictMarker(line~ : Int32)
+  UnexpectedMarker(line~ : Int32, marker~ : String)
+  UnclosedConflict(start_line~ : Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ConflictPolicy {
+  MarkConflict
+  FavorOurs
+  FavorTheirs
+  FavorUnion
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ConflictStyle {
+  Standard
+  Diff3
+  ZDiff3
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MergeOptions {
+  algorithm : @diff.DiffAlgorithm
+  style : ConflictStyle
+  policy : ConflictPolicy
+  ours_label : String
+  base_label : String
+  theirs_label : String
+  marker_size : Int32
+}
+pub fn MergeOptions::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MergeRegion {
+  Clean(Array[String])
+  Conflict(ConflictBlock)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MergeResult {
+  content : String
+  regions : Array[MergeRegion]
+  conflict_count : Int32
+  has_conflicts : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ResolutionChoice {
+  KeepOurs
+  KeepTheirs
+  KeepBase
+  KeepBothOursFirst
+  KeepBothTheirsFirst
+  Custom(Array[String])
+}
+
+// Type aliases
+
+// Traits
