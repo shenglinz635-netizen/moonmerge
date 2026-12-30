@@ -1,0 +1,80 @@
+// Generated file, DON'T EDIT IT
+package "shenglinz635-netizen/moonmerge/jsonmerge"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn apply_json_patch(@json.Json, Array[JsonPatchOp]) -> Result[@json.Json, JsonPatchError]
+
+pub fn diff_json(@json.Json, @json.Json) -> Array[JsonPatchOp]
+
+pub fn escape_pointer_token(String) -> String
+
+pub fn get_pointer(@json.Json, String) -> Result[@json.Json, JsonPatchError]
+
+pub fn join_pointer(String, String) -> String
+
+pub fn merge3_json(@json.Json, @json.Json, @json.Json, policy? : JsonMergePolicy) -> JsonMergeResult
+
+pub fn merge3_json_str(String, String, String, policy? : JsonMergePolicy) -> Result[JsonMergeResult, JsonPatchError]
+
+pub fn parse_json_patch(@json.Json) -> Result[Array[JsonPatchOp], JsonPatchError]
+
+pub fn parse_pointer(String) -> Result[Array[String], JsonPatchError]
+
+pub fn patch_ops_to_json(Array[JsonPatchOp]) -> @json.Json
+
+pub fn unescape_pointer_token(String) -> Result[String, JsonPatchError]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct JsonConflict {
+  path : String
+  base : @json.Json?
+  ours : @json.Json?
+  theirs : @json.Json?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum JsonMergePolicy {
+  PreferOurs
+  PreferTheirs
+  PreferBase
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct JsonMergeResult {
+  merged : @json.Json
+  conflicts : Array[JsonConflict]
+  has_conflicts : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum JsonPatchError {
+  InvalidJson(message~ : String)
+  InvalidPointer(pointer~ : String, message~ : String)
+  InvalidPatchOp(index~ : Int32, message~ : String)
+  PathNotFound(path~ : String)
+  IndexOutOfBounds(path~ : String, index~ : Int32, len~ : Int32)
+  TypeMismatch(path~ : String, message~ : String)
+  TestFailed(path~ : String, expected~ : @json.Json, actual~ : @json.Json)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum JsonPatchOp {
+  Add(path~ : String, value~ : @json.Json)
+  Remove(path~ : String)
+  Replace(path~ : String, value~ : @json.Json)
+  Move(from~ : String, path~ : String)
+  Copy(from~ : String, path~ : String)
+  Test(path~ : String, value~ : @json.Json)
+}
+
+// Type aliases
+
+// Traits
