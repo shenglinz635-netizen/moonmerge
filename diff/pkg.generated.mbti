@@ -1,0 +1,81 @@
+// Generated file, DON'T EDIT IT
+package "shenglinz635-netizen/moonmerge/diff"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn diff_inline(String, String) -> Array[InlineSpan]
+
+pub fn diff_lines(Array[String], Array[String], algorithm? : DiffAlgorithm) -> Array[EditOp[String]]
+
+pub fn[T] diff_stats(Array[EditOp[T]]) -> DiffStats
+
+pub fn diff_text(String, String, algorithm? : DiffAlgorithm) -> Array[EditOp[String]]
+
+pub fn format_inline_markup(Array[InlineSpan]) -> String
+
+pub fn[T : Eq + Hash] histogram_diff(Array[T], Array[T]) -> Array[EditOp[T]]
+
+pub fn join_lines(TextLines) -> String
+
+pub fn[T : Eq] myers_diff(Array[T], Array[T]) -> Array[EditOp[T]]
+
+pub fn[T : Eq + Hash] patience_diff(Array[T], Array[T]) -> Array[EditOp[T]]
+
+pub fn[T] reconstruct_new(Array[EditOp[T]]) -> Array[T]
+
+pub fn[T] reconstruct_old(Array[EditOp[T]]) -> Array[T]
+
+pub fn split_lines(String) -> TextLines
+
+pub fn tokenize_words(String) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum DiffAlgorithm {
+  Myers
+  Patience
+  Histogram
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DiffStats {
+  equal : Int32
+  deletions : Int32
+  insertions : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EditOp[T] {
+  Equal(T)
+  Delete(T)
+  Insert(T)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InlineSpan {
+  Same(String)
+  Removed(String)
+  Added(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LineEnding {
+  Lf
+  CrLf
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextLines {
+  lines : Array[String]
+  has_trailing_newline : Bool
+  line_ending : LineEnding
+}
+
+// Type aliases
+
+// Traits

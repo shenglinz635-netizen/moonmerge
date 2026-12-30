@@ -1,0 +1,1 @@
+// Core diffing package: lossless line splitting, Myers O(ND), Patience Diff, and inline word diff.
