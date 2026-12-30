@@ -1,0 +1,49 @@
+// Generated file, DON'T EDIT IT
+package "shenglinz635-netizen/moonmerge"
+
+import {
+  "moonbitlang/core/json",
+  "shenglinz635-netizen/moonmerge/diff",
+  "shenglinz635-netizen/moonmerge/jsonmerge",
+  "shenglinz635-netizen/moonmerge/merge3",
+  "shenglinz635-netizen/moonmerge/patch",
+}
+
+// Values
+pub fn apply_json_patch(@json.Json, Array[@jsonmerge.JsonPatchOp]) -> Result[@json.Json, @jsonmerge.JsonPatchError]
+
+pub fn apply_unified_diff(String, String, max_offset? : Int32, reverse? : Bool) -> Result[@patch.ApplyReport, @patch.PatchError]
+
+pub fn diff_inline(String, String) -> Array[@diff.InlineSpan]
+
+pub fn diff_json(@json.Json, @json.Json) -> Array[@jsonmerge.JsonPatchOp]
+
+pub fn diff_text(String, String, algorithm? : @diff.DiffAlgorithm) -> Array[@diff.EditOp[String]]
+
+pub fn format_inline_markup(Array[@diff.InlineSpan]) -> String
+
+pub fn merge3(String, String, String, algorithm? : @diff.DiffAlgorithm, style? : @merge3.ConflictStyle, policy? : @merge3.ConflictPolicy, ours_label? : String, base_label? : String, theirs_label? : String) -> @merge3.MergeResult
+
+pub fn merge3_json(@json.Json, @json.Json, @json.Json, policy? : @jsonmerge.JsonMergePolicy) -> @jsonmerge.JsonMergeResult
+
+pub fn merge3_json_str(String, String, String, policy? : @jsonmerge.JsonMergePolicy) -> Result[@jsonmerge.JsonMergeResult, @jsonmerge.JsonPatchError]
+
+pub fn parse_conflict_markers(String, marker_size? : Int32) -> Result[Array[@merge3.MergeRegion], @merge3.ConflictParseError]
+
+pub fn parse_multi_patch(String) -> Result[Array[@patch.UnifiedPatch], @patch.PatchError]
+
+pub fn parse_patch(String) -> Result[@patch.UnifiedPatch, @patch.PatchError]
+
+pub fn resolve_all(Array[@merge3.MergeRegion], @merge3.ResolutionChoice) -> String
+
+pub fn resolve_conflict(Array[@merge3.MergeRegion], Int32, @merge3.ResolutionChoice) -> Array[@merge3.MergeRegion]
+
+pub fn unified_diff(String, String, old_path? : String, new_path? : String, context_lines? : Int32, algorithm? : @diff.DiffAlgorithm) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,10 @@
+import {
+  "shenglinz635-netizen/moonmerge/diff",
+  "shenglinz635-netizen/moonmerge/patch",
+  "shenglinz635-netizen/moonmerge/merge3",
+  "shenglinz635-netizen/moonmerge/jsonmerge",
+}
+
+import {
+  "moonbitlang/core/bench",
+} for "test"
